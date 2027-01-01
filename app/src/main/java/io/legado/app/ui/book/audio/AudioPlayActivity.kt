@@ -245,11 +245,11 @@ class AudioPlayActivity :
         GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
             override fun onFling(
                 e1: MotionEvent?,
-                e2: MotionEvent?,
+                e2: MotionEvent,
                 velocityX: Float,
                 velocityY: Float
             ): Boolean {
-                if (e1 == null || e2 == null) return false
+                if (e1 == null) return false
                 val dx = e2.x - e1.x
                 val dy = e2.y - e1.y
                 if (dy < -80f && abs(dy) > abs(dx) && abs(velocityY) > 600f) {

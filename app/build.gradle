@@ -148,16 +148,6 @@ android {
     }
     flavorDimensions "app"
     productFlavors {
-        appS {
-            dimension = "app"
-            applicationId = "io.legado.app.yuedu.a"
-            manifestPlaceholders = [app_name: "@string/app_name_a"]
-        }
-        appLegacy {
-            dimension = "app"
-            applicationId = "io.legado.app"
-            manifestPlaceholders = [app_name: "@string/app_name"]
-        }
         appMax {
             dimension = "app"
             applicationId = "io.legado.app.yuedu"
@@ -200,8 +190,8 @@ android {
         abi {
             enable enableAbiSplits
             reset()
-            include 'armeabi-v7a', 'arm64-v8a'
-            universalApk true
+            include 'arm64-v8a'
+            universalApk false
         }
     }
     android.applicationVariants.configureEach { variant ->
@@ -230,6 +220,14 @@ android {
         }
     }
 
+
+    // 自用单包：工作流仍会调用历史 appS/appLegacy 任务，注册空任务避免整条 Release 失败。
+    tasks.register("assembleAppSRelease") {
+        doLast { logger.lifecycle("appS 已停用，本次只构建 appMax 单包") }
+    }
+    tasks.register("assembleAppLegacyRelease") {
+        doLast { logger.lifecycle("appLegacy 已停用，本次只构建 appMax 单包") }
+    }
 
     room {
         schemaDirectory "$projectDir/schemas" 
