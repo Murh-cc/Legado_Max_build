@@ -56,6 +56,8 @@ import java.time.format.DateTimeFormatter
  * 阅读界面
  */
 abstract class BaseReadBookActivity : VMBaseActivity<ActivityBookReadBinding, ReadBookViewModel>(imageBg = false) {
+    override val useGlobalImmersiveStatusBar: Boolean = false
+
 
     override val binding by viewBinding(ActivityBookReadBinding::inflate)
     override val viewModel by viewModels<ReadBookViewModel>()

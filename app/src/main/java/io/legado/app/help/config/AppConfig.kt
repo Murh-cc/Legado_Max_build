@@ -12,6 +12,7 @@ import io.legado.app.model.debug.DebugCategory
 import io.legado.app.utils.GSON
 import io.legado.app.utils.canvasrecorder.CanvasRecorderFactory
 import io.legado.app.utils.defaultSharedPreferences
+import io.legado.app.utils.fromJsonArray
 import io.legado.app.utils.fromJsonObject
 import io.legado.app.utils.getPrefBoolean
 import io.legado.app.utils.getPrefInt
@@ -111,6 +112,13 @@ object AppConfig : SharedPreferences.OnSharedPreferenceChangeListener {
     var modernRssSourceUrl: String?
         get() = appCtx.getPrefString(PreferKey.rssModernSourceUrl)
         set(value) = appCtx.putPrefString(PreferKey.rssModernSourceUrl, value)
+    /** 订阅页分组的手动排序（按分组名称保存，未出现的分组在末尾补上） */
+    var rssGroupOrder: List<String>
+        get() = appCtx.getPrefString(PreferKey.rssGroupOrder)
+            ?.let { GSON.fromJsonArray<String>(it).getOrNull() }
+            .orEmpty()
+        set(value) = appCtx.putPrefString(PreferKey.rssGroupOrder, GSON.toJson(value))
+
 
     var optimizeRender = CanvasRecorderFactory.isSupport &&
         appCtx.getPrefBoolean(PreferKey.optimizeRender, false)

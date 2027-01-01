@@ -45,6 +45,8 @@ class ImageCropActivity : BaseActivity<ActivityImageCropBinding>(
     transparent = true,
     imageBg = false
 ) {
+    override val useGlobalImmersiveStatusBar: Boolean = false
+
 
     companion object {
         const val EXTRA_URI = "uri"

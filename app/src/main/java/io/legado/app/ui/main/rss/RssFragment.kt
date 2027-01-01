@@ -1,5 +1,11 @@
 package io.legado.app.ui.main.rss
 
+import io.legado.app.utils.splitNotBlank
+import io.legado.app.utils.defaultSharedPreferences
+import io.legado.app.ui.rss.source.manage.RssGroupOrder
+import io.legado.app.ui.main.rss.compose.RssSourceGroupSection
+import io.legado.app.constant.AppPattern
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.Gravity
 import android.view.Menu
@@ -113,6 +119,8 @@ class RssFragment() :
 
     /** 条目 UI 模型：过滤排序后的结果转一次，网格重组时不再逐项加工 */
     private var displayItems by mutableStateOf<List<RssSourceItem>>(emptyList())
+    private var groupSections by mutableStateOf<List<RssSourceGroupSection>>(emptyList())
+    private var searchActive by mutableStateOf(false)
     private var bottomPaddingPx by mutableIntStateOf(0)
 
     private var groupsFlowJob: Job? = null
@@ -233,6 +241,8 @@ class RssFragment() :
                         sourceItems = displayItems,
                         bottomPaddingPx = bottomPaddingPx,
                         actions = actions,
+                        grouped = !searchActive,
+                        groupSections = groupSections,
                     )
                 }
             }
@@ -327,14 +337,19 @@ class RssFragment() :
                 AppDatabase.RSS_SOURCE_TABLE_NAME,
             ).conflate().collect {
                 groups.clear()
-                groups.addAll(it)
+                groups.addAll(RssGroupOrder.normalize(it))
                 upGroupsMenu()
+                refreshGroupSections()
             }
         }
     }
 
     private fun upRssFlowJob(searchKey: String? = null) {
         rssFlowJob?.cancel()
+        searchActive = !searchKey.isNullOrEmpty()
+        if (searchActive) {
+            groupSections = emptyList()
+        }
         rssFlowJob = viewLifecycleOwner.lifecycleScope.launch {
             when {
                 searchKey.isNullOrEmpty() -> appDb.rssSourceDao.flowEnabled()
@@ -398,11 +413,71 @@ class RssFragment() :
             }.conflate().flowOn(IO).collect {
                 sourceItems = it
                 displayItems = it.toRssSourceItems()
+                if (!searchActive) {
+                    refreshGroupSections()
+                }
                 if (modernRss && !modernRssInited) {
                     initModernRssData()
                 }
             }
         }
+    }
+
+    private val groupOrderListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == PreferKey.rssGroupOrder) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    refreshGroupOrder()
+                }
+            }
+        }
+
+    override fun onStart() {
+        super.onStart()
+        appCtx.defaultSharedPreferences.registerOnSharedPreferenceChangeListener(groupOrderListener)
+        refreshGroupOrder()
+    }
+
+    override fun onStop() {
+        appCtx.defaultSharedPreferences.unregisterOnSharedPreferenceChangeListener(groupOrderListener)
+        super.onStop()
+    }
+
+    private fun refreshGroupOrder() {
+        val current = groups.toList()
+        if (current.isEmpty()) return
+        val ordered = RssGroupOrder.normalize(current)
+        if (current == ordered) return
+        groups.clear()
+        groups.addAll(ordered)
+        upGroupsMenu()
+        refreshGroupSections()
+    }
+
+    private fun refreshGroupSections() {
+        if (searchActive || groups.isEmpty()) {
+            groupSections = emptyList()
+            return
+        }
+        val sections = mutableListOf<RssSourceGroupSection>()
+        groups.forEach { group ->
+            val items = sourceItems.filter { source ->
+                source.sourceGroup
+                    ?.splitNotBlank(AppPattern.splitGroupRegex)
+                    ?.contains(group) == true
+            }.toRssSourceItems()
+            if (items.isNotEmpty()) {
+                sections.add(RssSourceGroupSection(group, items))
+            }
+        }
+        val ungrouped = sourceItems.filter { it.sourceGroup.isNullOrBlank() }
+            .toRssSourceItems()
+        if (ungrouped.isNotEmpty()) {
+            sections.add(
+                RssSourceGroupSection(getString(R.string.rss_ungrouped), ungrouped)
+            )
+        }
+        groupSections = sections
     }
 
     // ── 订阅源条目动作（由 Compose 侧回调） ──

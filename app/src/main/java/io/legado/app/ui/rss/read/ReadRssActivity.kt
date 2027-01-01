@@ -119,6 +119,8 @@ import androidx.core.graphics.createBitmap
 class ReadRssActivity :
     VMBaseActivity<ActivityRssReadBinding, ReadRssViewModel>(),
     RssFavoritesDialog.Callback {
+    override val useGlobalImmersiveStatusBar: Boolean = false
+
 
     override val binding by viewBinding(ActivityRssReadBinding::inflate)
     override val viewModel by viewModels<ReadRssViewModel>()

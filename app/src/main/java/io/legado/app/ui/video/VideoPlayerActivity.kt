@@ -116,6 +116,8 @@ class VideoPlayerActivity :
     VMBaseActivity<ActivityVideoPlayerBinding, VideoPlayerViewModel>(),
     SettingsDialog.CallBack,
     RssFavoritesDialog.Callback {
+    override val useGlobalImmersiveStatusBar: Boolean = false
+
 
     companion object {
         @Volatile

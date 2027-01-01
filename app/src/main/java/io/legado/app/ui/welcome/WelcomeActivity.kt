@@ -27,6 +27,8 @@ import io.legado.app.utils.visible
 import io.legado.app.utils.windowSize
 
 open class WelcomeActivity : BaseActivity<ActivityWelcomeBinding>() {
+    override val useGlobalImmersiveStatusBar: Boolean = false
+
 
     override val binding by viewBinding(ActivityWelcomeBinding::inflate)
 

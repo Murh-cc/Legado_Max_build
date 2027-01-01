@@ -68,6 +68,12 @@ abstract class BaseActivity<VB : ViewBinding>(
     ReadAloudMiniBarHost {
 
     protected abstract val binding: VB
+
+    /**
+     * 普通页面统一使用透明沉浸状态栏；阅读、视频、网页、登录等有自己
+     * 系统栏逻辑的页面覆写为 false，沿用原有行为。
+     */
+    protected open val useGlobalImmersiveStatusBar: Boolean = true
     private var readAloudMiniBarController: ReadAloudMiniBarController? = null
 
     val isInMultiWindow: Boolean
@@ -297,9 +303,13 @@ abstract class BaseActivity<VB : ViewBinding>(
         if (fullScreen && !isInMultiWindow) {
             fullScreen()
         }
-        val isTransparentStatusBar = AppConfig.isTransparentStatusBar
+        val forceImmersive = useGlobalImmersiveStatusBar && !isInMultiWindow
+        val isTransparentStatusBar = forceImmersive || AppConfig.isTransparentStatusBar
         val statusBarColor = ThemeStore.statusBarColor(this, isTransparentStatusBar)
         setStatusBarColorAuto(statusBarColor, isTransparentStatusBar, fullScreen)
+        if (forceImmersive && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isStatusBarContrastEnforced = false
+        }
         if (toolBarTheme == Theme.Dark) {
             setLightStatusBar(false)
         } else if (toolBarTheme == Theme.Light) {

@@ -1,5 +1,7 @@
 package io.legado.app.ui.rss.source.manage
 
+import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.ItemTouchHelper
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Bundle
@@ -53,6 +55,26 @@ class GroupManageDialog : BaseDialogFragment(R.layout.dialog_recycler_view),
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         recyclerView.addItemDecoration(VerticalDivider(requireContext()))
         recyclerView.adapter = adapter
+        ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
+            ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0
+        ) {
+            override fun onMove(
+                recyclerView: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder,
+                target: RecyclerView.ViewHolder
+            ): Boolean {
+                val from = viewHolder.bindingAdapterPosition
+                val to = target.bindingAdapterPosition
+                if (from !in 0 until adapter.itemCount || to !in 0 until adapter.itemCount) {
+                    return false
+                }
+                adapter.swapItem(from, to)
+                RssGroupOrder.save(adapter.getItems())
+                return true
+            }
+
+            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) = Unit
+        }).attachToRecyclerView(recyclerView)
         tvOk.setTextColor(requireContext().accentColor)
         tvOk.visible()
         tvOk.setOnClickListener {
@@ -64,7 +86,7 @@ class GroupManageDialog : BaseDialogFragment(R.layout.dialog_recycler_view),
     private fun initData() {
         lifecycleScope.launch {
             appDb.rssSourceDao.flowGroups().conflate().collect {
-                adapter.setItems(it)
+                adapter.setItems(RssGroupOrder.normalize(it))
             }
         }
     }
@@ -87,6 +109,7 @@ class GroupManageDialog : BaseDialogFragment(R.layout.dialog_recycler_view),
                 alertBinding.editView.text?.toString()?.let {
                     if (it.isNotBlank()) {
                         viewModel.addGroup(it)
+                        RssGroupOrder.append(it)
                     }
                 }
             }
@@ -139,6 +162,7 @@ class GroupManageDialog : BaseDialogFragment(R.layout.dialog_recycler_view),
                 tvDel.setOnClickListener {
                     getItem(holder.layoutPosition)?.let {
                         viewModel.delGroup(it)
+                        RssGroupOrder.remove(it)
                     }
                 }
             }

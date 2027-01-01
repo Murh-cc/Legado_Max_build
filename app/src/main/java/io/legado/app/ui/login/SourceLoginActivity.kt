@@ -12,6 +12,8 @@ import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.viewbindingdelegate.viewBinding
 
 class SourceLoginActivity : VMBaseActivity<ActivitySourceLoginBinding, SourceLoginViewModel>() {
+    override val useGlobalImmersiveStatusBar: Boolean = false
+
 
     override val binding by viewBinding(ActivitySourceLoginBinding::inflate)
     override val viewModel by viewModels<SourceLoginViewModel>()

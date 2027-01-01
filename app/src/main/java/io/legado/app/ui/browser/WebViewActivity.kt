@@ -81,6 +81,8 @@ import io.legado.app.utils.toastOnUi
  * 使用 WebViewPool 管理 WebView 实例，提高性能和内存利用率
  */
 class WebViewActivity : VMBaseActivity<ActivityWebViewBinding, WebViewModel>() {
+    override val useGlobalImmersiveStatusBar: Boolean = false
+
     companion object {
         // 是否输出日志
         var sessionShowWebLog = false

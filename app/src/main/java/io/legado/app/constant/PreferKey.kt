@@ -279,6 +279,7 @@ object PreferKey {
     const val rssSourceSort = "rssSourceSort"
     const val rssSourceSortAscending = "rssSourceSortAscending"
     const val rssSourceGroupByDomain = "rssSourceGroupByDomain"
+    const val rssGroupOrder = "rssGroupOrder"
 
     const val dThemeName = "durThemeName"
     const val dNThemeName = "durThemeNameNight"
